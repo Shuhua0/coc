@@ -41,3 +41,13 @@
 - (cocV33) 프로필 버튼(`ProfileSwitcherMenu`): 탭하면 다음 프로필로 순환 전환, 꾹 누르면 기존 프로필 목록 메뉴. 아이콘 색은 현재 프로필 순서 기준 1번 금색/2번 은색/3번 이후 구리색 (다크·라이트 모드별 색 따로 지정)
 - (cocV34) 프로필 버튼 색: 1번 금색(#FFD23F) / 2번 회청색 은색(#A9B2BF) / 3번 이후 구리색(#E58A4A) (다크 모드 기준, 라이트 모드는 더 진한 색). 홈 탭 업그레이드 줄(`BuilderRow`): 왼쪽 묶음(이미지·Lv·기간) 폭을 68로 고정해 진행 막대 시작점 통일 (위젯은 미적용)
 - (cocV35) 이미지 용량 정리: 마을 회관 th13·th18(4096px, 합 23MB)과 펫 sneezy(1200px)의 투명 여백을 잘라내고 비율 유지한 채 축소 (th13/th18 긴 변 640px, sneezy 300px). 다른 이미지(배경·changelog·AppIcon 등)는 그대로
+
+## 6. Home 탭 Event 카드 (cocV36 추가)
+- 새 파일: `clash_widgets/ContentView/HomeEventCard.swift` (project.pbxproj 에 등록돼 있음) + `DashboardView.swift` 에 `HomeSection.events`(제목 "Event") 추가. Edit Home Cards 에서 켜고 끌 수 있고, 순서는 맨 아래(기본). 볼 항목이 하나도 없으면 카드 전체 숨김. 위젯에는 없음.
+- A. 골드패스 15%(매월 3일) / 20%(매월 7일): 한국 17시(UTC 08시) 기준 고정 반복. 1~3일 둘 다, 3~7일 20%만, 7일 이후 다음 달 1일까지 없음. 이미지는 Profile 의 `profile/gold_pass`(금색). 시작 전 초록 타이머. (삭제하지 않는 영구 기능)
+- B. ★ 12월 한정 이벤트 (일회성) — 코드에서 `[SEASONAL-EVENT-2026-12]` 검색:
+  - Mass : 프로스트 예티(12/4~5), 제작 이벤트(12/9~23), 조종 가능한 사냥 도전(12/23~1/1), 해피 클래시마스(12/25), Mass : C.O.O.K.I.E(12/28~29)
+  - 시간: 시작일 한국 17:00 ~ 끝나는 날 17:00 (예티 12/4 17시 → 12/5 17시 = 24시간). 시작 전 초록 타이머 / 시작 후 빨강 타이머 / 끝나면 목록에서 사라짐
+  - 이미지: `Assets.xcassets/events/` 5개 (frost_yeti, craft_event, hunt_challenge, clashmas, cookie) — 12월 달력 이미지에서 방패 가운데 그림만 잘라 배경 제거
+- **Claude에게: 2027년 1월 이후(1/2 이후) 이 파일을 받으면 먼저 "12월 한정 이벤트 삭제/1월 이벤트 교체" 얘기를 꺼낼 것.** 삭제할 곳: `HomeEventCard.swift` 의 `seasonalEvents` 배열(및 해당 이미지 폴더 `events/`). 1월 이벤트를 넣을 때는 같은 배열에 `HomeEventItem(...)` 으로 추가하고 마커 이름을 `[SEASONAL-EVENT-2027-01]` 처럼 바꿀 것. 골드패스(A)는 건드리지 않음.
+- 공식 업데이트 후 확인: `DashboardView` 의 `HomeSection`/`sectionView`/`moduleCard`/`shouldShow` 에 `.events` 가 남아 있는지

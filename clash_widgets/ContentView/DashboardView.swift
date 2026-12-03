@@ -17,7 +17,7 @@ struct DashboardView: View {
     @AppStorage("lastSeenBuildNumber") private var lastSeenBuildNumber = ""
     @AppStorage("hasShownWhatsNewFirstColdBoot") private var hasShownWhatsNewFirstColdBoot = false
     @AppStorage("hasShownFirstImportTip") private var hasShownFirstImportTip = false
-    @AppStorage("homeSectionOrder") private var homeSectionOrder = "builders,pets,lab,builderBase,starLab,walls,clanWar,helpers"
+    @AppStorage("homeSectionOrder") private var homeSectionOrder = "builders,pets,lab,builderBase,starLab,walls,clanWar,helpers,events"
     @AppStorage("hiddenHomeSections") private var hiddenHomeSections = ""
     @AppStorage("ipadHomeCardsResetForV111") private var didApplyIPadHomeCardsResetForV111 = false
     @AppStorage("ipadRestoreClassicDashboardLayout") private var iPadRestoreClassicDashboardLayout = false
@@ -330,6 +330,8 @@ struct DashboardView: View {
             return displayedTownHallLevel >= 6
         case .starLab:
             return displayedBuilderHallLevel >= 6
+        case .events:
+            return !HomeEventSchedule.visibleItems(at: Date()).isEmpty
         }
     }
 
@@ -351,6 +353,8 @@ struct DashboardView: View {
             return max(2, builderBaseUpgrades.count + idleBuilderBaseBuilders)
         case .starLab:
             return max(2, starLabUpgrades.count + 1)
+        case .events:
+            return max(2, HomeEventSchedule.visibleItems(at: Date()).count + 1)
         }
     }
 
@@ -434,6 +438,8 @@ struct DashboardView: View {
                 } else {
                     IdleStatusRow(title: "Star Laboratory", status: "Idle")
                 }
+            case .events:
+                HomeEventRows()
             }
         }
     }
@@ -572,6 +578,7 @@ struct DashboardView: View {
         case walls
         case builderBase
         case starLab
+        case events // Event 카드 (골드패스 + 12월 한정 이벤트) — HomeEventCard.swift
 
         var id: String { rawValue }
 
@@ -585,10 +592,11 @@ struct DashboardView: View {
             case .walls: return "Walls"
             case .builderBase: return "Builder Base"
             case .starLab: return "Star Laboratory"
+            case .events: return "Event"
             }
         }
 
-        static let defaultOrder: [HomeSection] = [.builders, .pets, .lab, .builderBase, .starLab, .walls, .clanWar, .helpers]
+        static let defaultOrder: [HomeSection] = [.builders, .pets, .lab, .builderBase, .starLab, .walls, .clanWar, .helpers, .events]
     }
 
     private struct HelperCooldownDisplay: Identifiable {
@@ -804,6 +812,12 @@ struct DashboardView: View {
                     } else {
                         IdleStatusRow(title: "Star Laboratory", status: "Idle")
                     }
+                }
+            }
+        case .events:
+            if !hiddenSections.contains(section.rawValue) && !HomeEventSchedule.visibleItems(at: Date()).isEmpty {
+                Section(section.title) {
+                    HomeEventRows()
                 }
             }
         }
