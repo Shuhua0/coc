@@ -52,3 +52,4 @@
 - **Claude에게: 2027년 1월 이후(1/2 이후) 이 파일을 받으면 먼저 "12월 한정 이벤트 삭제/1월 이벤트 교체" 얘기를 꺼낼 것.** 삭제할 곳: `HomeEventCard.swift` 의 `seasonalEvents` 배열(및 해당 이미지 폴더 `events/`). 1월 이벤트를 넣을 때는 같은 배열에 `HomeEventItem(...)` 으로 추가하고 마커 이름을 `[SEASONAL-EVENT-2027-01]` 처럼 바꿀 것. 골드패스(A)는 건드리지 않음.
 - 공식 업데이트 후 확인: `DashboardView` 의 `HomeSection`/`sectionView`/`moduleCard`/`shouldShow` 에 `.events` 가 남아 있는지
 - (cocV37) 같은 클립보드(이미 가져온 Data Export)를 다시 가져오면 타이머가 뒤로 밀리는 문제 수정: `DataService.importClipboardToMatchingProfile` 에서 저장된 rawJSON 과 같으면 `.alreadyImported` 로 건너뜀 (DashboardView 수동 가져오기, 단축어 "Import Village Data", 위젯 가져오기 모두 적용). 공식 업데이트로 DataService/clash_widgetsApp/DashboardView 가 덮어쓰이면 다시 적용 필요
+- (cocV38) 프로필 3개 이상일 때 A,B,C 가 A,B,A 처럼 한 프로필이 다른 프로필 복사본이 되던 문제 수정: `DataService.storeProfileResponse` 가 API 응답을 "응답이 도착한 시점에 선택된 프로필"에 쓰던 것을, 요청을 보낸 프로필(`profileID`)에 쓰도록 변경. 공식 업데이트로 DataService.swift 가 덮어쓰이면 다시 적용 필요

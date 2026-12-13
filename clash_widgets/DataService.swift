@@ -1177,7 +1177,7 @@ class DataService: ObservableObject {
                     let decoder = JSONDecoder()
                     let response = try decoder.decode(PlayerProfile.self, from: data)
                     let rawJSON = String(data: data, encoding: .utf8) ?? ""
-                    self.storeProfileResponse(response, rawJSON: rawJSON, normalizedTag: normalizedTag)
+                    self.storeProfileResponse(response, rawJSON: rawJSON, normalizedTag: normalizedTag, profileID: profile.id)
                 } catch {
                     self.refreshErrorMessage = "Failed to decode player profile."
                 }
@@ -1188,25 +1188,35 @@ class DataService: ObservableObject {
         task.resume()
     }
 
-    private func storeProfileResponse(_ response: PlayerProfile, rawJSON: String, normalizedTag: String) {
+    // Writes the API response into the profile that REQUESTED it (profileID), not whichever profile is
+    // selected when the response arrives. Otherwise switching/adding a profile while a request is in
+    // flight copies one account's tag/name onto another (e.g. profiles A,B,C turning into A,B,A).
+    private func storeProfileResponse(_ response: PlayerProfile, rawJSON: String, normalizedTag: String, profileID: UUID) {
+        guard let index = profiles.firstIndex(where: { $0.id == profileID }) else { return }
+
+        var target = profiles[index]
+        target.cachedProfile = response
+        target.apiProfileJSON = rawJSON
+        target.lastAPIFetchDate = Date()
+        target.tag = normalizedTag
+        target.displayName = response.name
+        profiles[index] = target
+
+        refreshErrorMessage = nil
+        refreshCooldownMessage = nil
+
+        // Another profile is selected now: only the requested profile was updated above.
+        guard selectedProfileID == profileID else {
+            persistChanges(reloadWidgets: false)
+            return
+        }
+
         suppressPersistence = true
         cachedProfile = response
         suppressPersistence = false
 
-        updateCurrentProfile { profile in
-            profile.cachedProfile = response
-            profile.apiProfileJSON = rawJSON
-            profile.lastAPIFetchDate = Date()
-            profile.tag = normalizedTag
-            if profile.displayName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || profile.displayName == profile.tag {
-                profile.displayName = response.name
-            }
-        }
-
         profileName = response.name
         playerTag = normalizedTag
-        refreshErrorMessage = nil
-        refreshCooldownMessage = nil
         persistChanges(reloadWidgets: false)
         refreshCurrentWarIfNeeded(force: false)
         refreshCurrentClanStatsIfNeeded(force: false)
