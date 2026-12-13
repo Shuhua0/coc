@@ -213,6 +213,8 @@ struct ImportVillageDataIntent: AppIntent {
             return .result(dialog: "No profile found for #\(tag). Add the profile in the app first.")
         case .invalidJSON:
             return .result(dialog: "Could not parse the clipboard data.")
+        case .alreadyImported:
+            return .result(dialog: "Already imported. Copy a fresh export first.")
         }
     }
 }

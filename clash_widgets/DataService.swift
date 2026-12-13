@@ -385,6 +385,8 @@ class DataService: ObservableObject {
         case success(profileId: UUID, upgradesCount: Int, switched: Bool)
         case missingProfile(tag: String)
         case invalidJSON
+        /// Same export as the one already stored (e.g. old clipboard re-pasted). Skipped so timers do not shift.
+        case alreadyImported(upgradesCount: Int)
     }
 
     func importClipboardToMatchingProfile(input: String) -> ClipboardImportResult {
@@ -394,6 +396,13 @@ class DataService: ObservableObject {
 
         guard let matchedProfile = profiles.first(where: { normalizeTag($0.tag) == normalizedTag }) else {
             return .missingProfile(tag: normalizedTag)
+        }
+
+        // Export timers are "time left" values applied from the moment of import, so importing the same
+        // (old) clipboard again would push every timer later. Skip identical data.
+        let storedExport = matchedProfile.rawJSON.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !storedExport.isEmpty, storedExport == input.trimmingCharacters(in: .whitespacesAndNewlines) {
+            return .alreadyImported(upgradesCount: matchedProfile.activeUpgrades.count)
         }
 
         let didSwitch = selectedProfileID != matchedProfile.id

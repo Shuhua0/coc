@@ -1769,6 +1769,8 @@ struct DashboardView: View {
             importStatus = "Profile #\(tag) not found. Add it in Settings first."
         case .invalidJSON:
             importStatus = "Could not parse clipboard data."
+        case .alreadyImported:
+            importStatus = "Already imported — copy a fresh export first."
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
             importStatus = nil
@@ -1783,6 +1785,8 @@ struct DashboardView: View {
             return (status, Color(.systemRed))
         } else if status.contains("Clipboard was empty") {
             return (status, Color(.systemRed))
+        } else if status.contains("Already imported") {
+            return (status, Color(.systemOrange))
         } else {
             return (status, Color(.systemGreen))
         }
